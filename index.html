@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top Up Game</title>
+</head>
+<body>
+
+<h2>TOP UP GAME</h2>
+
+<label>Game</label>
+<select id="game">
+  <option value="ml">Mobile Legends</option>
+  <option value="ff">Free Fire</option>
+</select>
+
+<label>ID Game</label>
+<input type="text" id="idgame" placeholder="Masukkan ID">
+
+<label>Nominal</label>
+<select id="nominal"></select>
+
+<p id="harga">Total: -</p>
+
+<button onclick="order()">Order WhatsApp</button>
+
+<script>
+const harga = {
+  ml: { "86 DM": 23000, "172 DM": 45000 },
+  ff: { "70 DM": 10000, "140 DM": 19000 }
+};
+
+const game = document.getElementById("game");
+const nominal = document.getElementById("nominal");
+const hargaText = document.getElementById("harga");
+
+function isiNominal() {
+  nominal.innerHTML = "";
+  for (let n in harga[game.value]) {
+    let opt = document.createElement("option");
+    opt.value = n;
+    opt.textContent = n;
+    nominal.appendChild(opt);
+  }
+  updateHarga();
+}
+
+function updateHarga() {
+  hargaText.innerText =
+    "Total: Rp" + harga[game.value][nominal.value];
+}
+
+function order() {
+  const id = document.getElementById("idgame").value;
+  if (!id) {
+    alert("ID Game wajib diisi");
+    return;
+  }
+  const wa = "62822258810964";
+  const pesan =
+    Halo Admin\nGame: ${game.options[game.selectedIndex].text}\nID: ${id}\nNominal: ${nominal.value}\nHarga: Rp${harga[game.value][nominal.value]};
+  location.href =
+    "https://wa.me/" + wa + "?text=" + encodeURIComponent(pesan);
+}
+
+game.addEventListener("change", isiNominal);
+nominal.addEventListener("change", updateHarga);
+isiNominal();
+</script>
+
+</body>
+  </html>
