@@ -1,73 +1,97 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Top Up Game</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Top Up Game</title>
+  <style>
+    body {
+      font-family: serif;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 36px;
+    }
+    select, input, button {
+      margin: 10px 0;
+      padding: 8px;
+      font-size: 16px;
+    }
+    button {
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
 
-<h2>TOP UP GAME</h2>
+  <h1>TOP UP GAME</h1>
 
-<label>Game</label>
-<select id="game">
-  <option value="ml">Mobile Legends</option>
-  <option value="ff">Free Fire</option>
-</select>
+  <label>Game</label><br>
+  <select id="game" onchange="updateNominal()">
+    <option value="">Pilih Game</option>
+    <option value="Free Fire">Free Fire</option>
+  </select>
 
-<label>ID Game</label>
-<input type="text" id="idgame" placeholder="Masukkan ID">
+  <br>
 
-<label>Nominal</label>
-<select id="nominal"></select>
+  <label>ID Game</label><br>
+  <input type="text" id="idgame" placeholder="Masukkan ID Game">
 
-<p id="harga">Total: -</p>
+  <br>
 
-<button onclick="order()">Order WhatsApp</button>
+  <label>Nominal</label><br>
+  <select id="nominal" onchange="updateTotal()">
+    <option value="">Pilih Nominal</option>
+  </select>
 
-<script>
-const harga = {
-  ml: { "86 DM": 23000, "172 DM": 45000 },
-  ff: { "70 DM": 10000, "140 DM": 19000 }
-};
+  <p>Total: <strong id="total">-</strong></p>
 
-const game = document.getElementById("game");
-const nominal = document.getElementById("nominal");
-const hargaText = document.getElementById("harga");
+  <button onclick="orderWA()">Order WhatsApp</button>
 
-function isiNominal() {
-  nominal.innerHTML = "";
-  for (let n in harga[game.value]) {
-    let opt = document.createElement("option");
-    opt.value = n;
-    opt.textContent = n;
-    nominal.appendChild(opt);
-  }
-  updateHarga();
-}
+  <script>
+    function updateNominal() {
+      const game = document.getElementById("game").value;
+      const nominal = document.getElementById("nominal");
+      const total = document.getElementById("total");
 
-function updateHarga() {
-  hargaText.innerText =
-    "Total: Rp" + harga[game.value][nominal.value];
-}
+      nominal.innerHTML = '<option value="">Pilih Nominal</option>';
+      total.innerText = "-";
 
-function order() {
-  const id = document.getElementById("idgame").value;
-  if (!id) {
-    alert("ID Game wajib diisi");
-    return;
-  }
-  const wa = "62822258810964";
-  const pesan =
-    Halo Admin\nGame: ${game.options[game.selectedIndex].text}\nID: ${id}\nNominal: ${nominal.value}\nHarga: Rp${harga[game.value][nominal.value]};
-  location.href =
-    "https://wa.me/" + wa + "?text=" + encodeURIComponent(pesan);
-}
+      if (game === "Free Fire") {
+        nominal.innerHTML += `
+          <option value="10000">100 Diamond - Rp10.000</option>
+          <option value="20000">210 Diamond - Rp20.000</option>
+          <option value="50000">530 Diamond - Rp50.000</option>
+        `;
+      }
+    }
 
-game.addEventListener("change", isiNominal);
-nominal.addEventListener("change", updateHarga);
-isiNominal();
-</script>
+    function updateTotal() {
+      const nominal = document.getElementById("nominal").value;
+      const total = document.getElementById("total");
+
+      total.innerText = nominal ? "Rp" + Number(nominal).toLocaleString("id-ID") : "-";
+    }
+
+    function orderWA() {
+      const game = document.getElementById("game").value;
+      const id = document.getElementById("idgame").value;
+      const nominal = document.getElementById("nominal").value;
+
+      if (!game  !id  !nominal) {
+        alert("Lengkapi data dulu");
+        return;
+      }
+
+      const pesan = `Top Up Game
+Game: ${game}
+ID Game: ${id}
+Nominal: Rp${Number(nominal).toLocaleString("id-ID")}`;
+
+      const wa = "https://wa.me/6282258810964?text=" + encodeURIComponent(pesan);
+      window.open(wa, "_blank");
+    }
+  </script>
 
 </body>
-  </html>
+</html>
